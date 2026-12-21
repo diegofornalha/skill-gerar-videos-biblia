@@ -68,8 +68,10 @@ O maestro (`$P/maestro.mjs`) é um script do Mac que toca a fila sem IA: ele abr
 app e manda "continue" quando ela para. Se a primeira mensagem começa com "Vídeo vNNN da série bíblica":
 - Faça **só esse vídeo**, do ponto em que estiver até o `pronto.sh commit`. Não pegue outro número, não abra a
   fila, não toque em outra pasta de história.
-- Use um construtor e depois um revisor, como no ciclo abaixo. Não encerre a resposta com ajudante trabalhando:
-  neste app o ajudante morre quando a resposta termina.
+- Use um construtor e depois um revisor, como no ciclo abaixo, cada um em **primeiro plano** (ferramenta Agent com
+  `run_in_background: false`), esperando o relatório dentro da mesma resposta. Aqui não vale o "em segundo plano"
+  da produção em paralelo: no app, o ajudante em segundo plano é cortado 10 minutos depois que a resposta termina
+  e o vídeo fica parado. Nunca termine a resposta com "fico aguardando o relatório".
 - O ajudante atualiza o `ESTADO-HANDOFF.md` da história **a cada etapa** (md5 do main.js, o que passou, o que
   falta, bloqueantes abertos). É dele que a retomada parte.
 - Quando o vídeo estiver commitado, termine com uma linha: `vNNN pronto: <commit>`. O maestro arquiva a conversa
