@@ -63,6 +63,27 @@ Trabalhe como uma linha de montagem, sem esperar um vídeo acabar para começar 
 - Scratch: `~/.cache/videos-biblia-chat/` no Mac (crie se faltar) e copie para lá o `references/brief_comum.md`.
 - Os ajudantes (subagentes) do chat são os construtores e revisores: use-os em paralelo como acima.
 
+## Um vídeo por conversa (quando o maestro abre a conversa)
+O maestro (`$P/maestro.mjs`) é um script do Mac que toca a fila sem IA: ele abre **uma conversa por vídeo** no
+app e manda "continue" quando ela para. Se a primeira mensagem começa com "Vídeo vNNN da série bíblica":
+- Faça **só esse vídeo**, do ponto em que estiver até o `pronto.sh commit`. Não pegue outro número, não abra a
+  fila, não toque em outra pasta de história.
+- Use um construtor e depois um revisor, como no ciclo abaixo. Não encerre a resposta com ajudante trabalhando:
+  neste app o ajudante morre quando a resposta termina.
+- O ajudante atualiza o `ESTADO-HANDOFF.md` da história **a cada etapa** (md5 do main.js, o que passou, o que
+  falta, bloqueantes abertos). É dele que a retomada parte.
+- Quando o vídeo estiver commitado, termine com uma linha: `vNNN pronto: <commit>`. O maestro arquiva a conversa
+  e abre a do próximo vídeo.
+
+## Retomada ("Continue de onde parou")
+A resposta pode ser cortada pelo limite de uso ou por um erro. Ao receber "Continue de onde parou o vídeo vNNN":
+1. Leia `motor/serie/etapas.json` (a etapa marcada) e o `ESTADO-HANDOFF.md` da história.
+2. Confira o que existe de fato: o md5 do `main.js`, a data do mp4, a última revisão (pasta `revisoes/` da
+   história ou `BLOQUEANTES.md` no scratch do vídeo).
+3. Reabra o ajudante que faltar com o modelo "RETOMAR" de `references/prompt_construtor.md` (ou o revisor, se o
+   construtor já tinha reportado) e siga o ciclo até o commit.
+Não recomece do zero o que já está no disco, e não repita uma revisão que já tem veredito.
+
 ## Ciclo de cada vídeo
 1. **Construir.** Lance um subagente com `references/prompt_construtor.md`, em segundo plano (veja "Produção em
    paralelo"). Marque `construindo`; o construtor reporta, e você marca `conferencias` quando os números baterem.
