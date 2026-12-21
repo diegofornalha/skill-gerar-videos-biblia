@@ -25,21 +25,59 @@ O padrão é `VIDEOS_DIR=~/Desktop/vídeos`. Se a máquina guardar a pasta em ou
 - **Scratch.** Use o scratchpad da sua sessão, a pasta que aqui se chama `$SCRATCH`. Copie para lá o
   `references/brief_comum.md` desta skill e passe esse caminho a todos os agentes.
 
+## Ferramentas (ficam no motor, no Mac)
+`P=$VIDEOS_DIR/motor/ferramentas`. Use estes caminhos, não os da skill: no chat do app a skill mora em outra
+máquina, e os scripts dela (`scripts/*.sh`) só repassam para estes.
+
+| Comando | Para quê |
+|---|---|
+| `sh $P/fila.sh [de] [até]` | a fila: vídeo, mp4, pronto |
+| `sh $P/pronto.sh etapa vNNN <etapa> "nota"` | marca a etapa (o painel mostra a barra e a %) e publica |
+| `sh $P/pronto.sh checar vNNN <pasta> <scratch>` | decode, folha de contato, stage do código, varredura |
+| `sh $P/pronto.sh commit vNNN "<tema> aprovado na rodada K"` | commit, push, tira a etapa, publica o andamento |
+| `sh $P/andamento.sh` | só publica o andamento (painel do Estúdio, aqui e no compartilhado) |
+
+Etapas: `planos` 10%, `construindo` 25%, `auditoria` 40%, `render` 55%, `conferencias` 65%, `correcao` 70%,
+`revisao` 80%, `aprovado` 95%. Marque a cada mudança (é o que a pessoa acompanha no painel).
+
+## Produção em paralelo (o ritmo vem daqui)
+Trabalhe como uma linha de montagem, sem esperar um vídeo acabar para começar o próximo:
+- **Construtores:** mantenha **4 a 6 ao mesmo tempo**, em segundo plano, cada um num vídeo. Quando um reporta,
+  lance na hora o revisor dele **e** um construtor novo para o próximo áudio da fila. Nunca fique com a fila
+  parada esperando revisão.
+- **Revisores:** um por vídeo, também em segundo plano, em paralelo com os construtores.
+- **O render é um por vez** na máquina (trava `/tmp/render-videos-biblia.lock`); o resto (planos, código,
+  auditoria, conferências, revisão) roda junto. Por isso 4 a 6, não 20: mais que isso só disputa a CPU.
+- **Você não espera parado:** enquanto os agentes trabalham, marque etapas, feche os aprovados e prepare o próximo.
+
+## Coordenação entre sessões (terminal do Mac e chat do app podem trabalhar juntos)
+- Antes de pegar um vídeo, leia `$VIDEOS_DIR/ESTADO-FILA.md` e `motor/serie/etapas.json`. **Não pegue vN que já
+  tenha etapa marcada** (outra sessão está nele) nem história listada como reservada no ESTADO-FILA.
+- Ao pegar um vídeo, marque `pronto.sh etapa vNNN planos "<quem: chat do app / terminal>"` antes de começar:
+  é isso que reserva o vídeo para você.
+- Se precisar parar no meio, escreva `historias/<pasta>/ESTADO-HANDOFF.md` começando com `# vNNN` (o que está
+  feito, o que falta, bloqueantes abertos) e deixe a etapa marcada.
+
+## No chat do app (meu-bot compartilhado)
+- Tudo roda no Mac pela ponte de Este computador; a máquina compartilhada não guarda nada.
+- Scratch: `~/.cache/videos-biblia-chat/` no Mac (crie se faltar) e copie para lá o `references/brief_comum.md`.
+- Os ajudantes (subagentes) do chat são os construtores e revisores: use-os em paralelo como acima.
+
 ## Ciclo de cada vídeo
-1. **Construir.** Lance um subagente com `references/prompt_construtor.md`, em segundo plano. Mantenha no máximo
-   cerca de 7 construtores ao mesmo tempo, porque o render usa uma trava só e o resto disputa a CPU.
-2. **Revisar.** Quando o construtor reportar, lance um revisor novo com `references/prompt_revisor.md`. Passe a
+1. **Construir.** Lance um subagente com `references/prompt_construtor.md`, em segundo plano (veja "Produção em
+   paralelo"). Marque `construindo`; o construtor reporta, e você marca `conferencias` quando os números baterem.
+2. **Revisar.** Quando o construtor reportar, marque `revisao` e lance um revisor novo com `references/prompt_revisor.md`. Passe a
    ele as afirmações e as admissões do construtor, e diga também onde você desconfia de afrouxamento.
-3. **REPROVADO.** Repasse ao construtor (SendMessage) os bloqueantes numerados, sem amaciar, e acrescente "não
+3. **REPROVADO.** Marque `correcao "reprovado na rodada K: <resumo>"`. Repasse ao construtor (SendMessage) os bloqueantes numerados, sem amaciar, e acrescente "não
    afrouxe nada". Quando ele voltar, mande o novo relatório ao mesmo revisor para a rodada seguinte.
 4. **Construtor e revisor empacados.** Por exemplo: o que se pede não cabe no quadro vertical. Nesse caso
    decida você. Divida o plano, use outra câmera ou cite menos gente no trecho. Nunca baixe `_alt` nem crie
    isenção. Diga ao construtor qual foi a decisão e o motivo.
-5. **APROVADO.** Rode `scripts/pronto.sh checar vNNN <pasta> "$SCRATCH"` e olhe a folha de contato com o Read.
-   Se a folha estiver boa, rode `scripts/pronto.sh commit vNNN "<tema> aprovado na rodada K"`. Depois avise a
+5. **APROVADO.** Marque `aprovado`. Rode `sh $P/pronto.sh checar vNNN <pasta> "$SCRATCH"` e olhe a folha de
+   contato com o Read. Se a folha estiver boa, rode `sh $P/pronto.sh commit vNNN "<tema> aprovado na rodada K"`. Depois avise a
    pessoa com uma tabela curta (vídeo, tema, commit).
 
-`scripts/fila.sh [de] [até]` mostra, para cada áudio, o vídeo, se o mp4 existe e se já está pronto. Pronto quer
+`sh $P/fila.sh [de] [até]` mostra, para cada áudio, o vídeo, se o mp4 existe e se já está pronto. Pronto quer
 dizer que existe um commit `vNNN:` no motor.
 
 ## O que conta como afrouxamento (reprovar e devolver)
