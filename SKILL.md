@@ -25,6 +25,14 @@ O padrão é `VIDEOS_DIR=~/Desktop/vídeos`. Se a máquina guardar a pasta em ou
 - **Scratch.** Use o scratchpad da sua sessão, a pasta que aqui se chama `$SCRATCH`. Copie para lá o
   `references/brief_comum.md` desta skill e passe esse caminho a todos os agentes.
 
+## Estilo dos vídeos novos: cenário em 3D, personagem em 2D
+Toda história **nova** nasce neste estilo: o mundo com volume, luz e sombra de verdade, e as pessoas como cartões 2D.
+- Guia: `$VIDEOS_DIR/motor/video-biblia/CENARIO-3D.md`. Modelo: `motor/historias/182-magos-cenario3d/cena.js`. Construtor e
+  revisor leem os dois antes de começar.
+- A história é um `cena.js` com `lib/mundo3d.js`. Para ela não valem `partes/`, `montar.py`, `main.js`, `testes.sh`, `dips` e
+  `ceu` citados nos modelos de prompt: vale a seção "Conferência" do guia.
+- História que já começou no formato antigo (`partes/` + `main.js`) termina nele. Não converta no meio.
+
 ## Ferramentas (ficam no motor, no Mac)
 `P=$VIDEOS_DIR/motor/ferramentas`. Use estes caminhos, não os da skill: no chat do app a skill mora em outra
 máquina, e os scripts dela (`scripts/*.sh`) só repassam para estes.

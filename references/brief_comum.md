@@ -46,3 +46,9 @@ Desenhos bíblicos para crianças, na vertical: 1080×1920, 30 fps.
 - Não faça commit nem push.
 - Nunca escreva direto em /tmp. Use a pasta de trabalho indicada no scratchpad $SCRATCH (o scratchpad da sessão que orquestra).
 - Outros processos de render e testes na máquina são de outras histórias. Não mexa neles.
+
+## Cenário em 3D (só para história com `cena.js` + `lib/mundo3d.js`)
+- Guia: motor/video-biblia/CENARIO-3D.md, inteiro. Modelo: motor/historias/182-magos-cenario3d/cena.js.
+- Nela não existem `partes/`, `montar.py`, `main.js`, `testes.sh`, `dips` nem `ceu`: siga a seção "Conferência" do guia. O md5 a conferir é o do `cena.js`.
+- Cenário sem contorno de tinta é o estilo, não um defeito. O contorno fica só nas pessoas e no que elas seguram.
+- As histórias no formato antigo continuam com as regras de cima.
