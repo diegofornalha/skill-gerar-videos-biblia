@@ -22,8 +22,11 @@ O padrão é `VIDEOS_DIR=~/Desktop/vídeos`. Se a máquina guardar a pasta em ou
   `historias/`.
 - **Antes de começar,** confira se `motor/` existe e é um repositório git, e se `audio/batepapo/` tem os mp3.
   Se faltar algo, pare e avise o que falta. Os áudios e os vídeos não ficam no git.
-- **Scratch.** Use o scratchpad da sua sessão, a pasta que aqui se chama `$SCRATCH`. Copie para lá o
-  `references/brief_comum.md` desta skill e passe esse caminho a todos os agentes.
+- **Scratch.** Use o scratchpad da sua sessão, a pasta que aqui se chama `$SCRATCH`.
+- **O guia em vigor mora no motor:** `$VIDEOS_DIR/motor/ferramentas/guia/` tem o `brief_comum.md` (regras, como ver as
+  imagens, como as rodadas de revisão fecham) e os modelos `prompt_construtor.md` e `prompt_revisor.md`. Leia o brief
+  antes de começar e passe o caminho dele a todos os agentes. Os arquivos de `references/` desta skill só apontam
+  para lá: assim uma melhoria no guia vale na conversa seguinte, sem reimportar a skill.
 
 ## Estilo dos vídeos novos: cenário em 3D, personagem em 2D
 Toda história **nova** nasce neste estilo: o mundo com volume, luz e sombra de verdade, e as pessoas como cartões 2D.
@@ -42,8 +45,11 @@ máquina, e os scripts dela (`scripts/*.sh`) só repassam para estes.
 | `sh $P/fila.sh [de] [até]` | a fila: vídeo, mp4, pronto |
 | `sh $P/pronto.sh etapa vNNN <etapa> "nota"` | marca a etapa (o painel mostra a barra e a %) e publica |
 | `sh $P/pronto.sh checar vNNN <pasta> <scratch>` | decode, folha de contato, stage do código, varredura |
-| `sh $P/pronto.sh commit vNNN "<tema> aprovado na rodada K"` | commit, push, tira a etapa, publica o andamento |
+| `node $P/olhar.mjs <mp4> <pasta> [--antes <mp4 ou assinatura.bin>]` | as imagens que se olha: folhas e uma tira por plano; com `--antes`, só o que mudou |
+| `node $P/veredito.mjs vNNN <rodada> APROVADO` (ou `REPROVADO --bloqueantes N --parecer <arquivo>`) | o revisor registra o veredito da rodada |
+| `sh $P/pronto.sh commit vNNN "<tema>"` | só passa com APROVADO registrado para o mp4 da pasta; commit (com a rodada no assunto), push, tira a etapa, publica o andamento |
 | `sh $P/andamento.sh` | só publica o andamento (painel do Estúdio, aqui e no compartilhado) |
+| `node $P/medida.mjs [--desde AAAA-MM-DD]` | horas e rodadas por vídeo e vídeos por dia, ao lado da linha de base |
 
 Etapas: `planos` 10%, `construindo` 25%, `auditoria` 40%, `render` 55%, `conferencias` 65%, `correcao` 70%,
 `revisao` 80%, `aprovado` 95%. Marque a cada mudança (é o que a pessoa acompanha no painel).
@@ -68,7 +74,9 @@ Trabalhe como uma linha de montagem, sem esperar um vídeo acabar para começar 
 
 ## No chat do app (meu-bot compartilhado)
 - Tudo roda no Mac pela ponte de Este computador; a máquina compartilhada não guarda nada.
-- Scratch: `~/.cache/videos-biblia-chat/` no Mac (crie se faltar) e copie para lá o `references/brief_comum.md`.
+- Scratch: `~/.cache/videos-biblia-chat/` no Mac (crie se faltar). O brief se lê do motor (acima), pela ponte.
+- Imagem do Mac se vê com a ferramenta `mcp__imagem__ver_imagem` (módulo Claude Code 0.7.0 ou mais novo), nunca no
+  Navegador do app: ele toma a tela da pessoa.
 - Os ajudantes (subagentes) do chat são os construtores e revisores: use-os em paralelo como acima.
 
 ## Um vídeo por conversa (quando o maestro abre a conversa)
@@ -90,23 +98,34 @@ A resposta pode ser cortada pelo limite de uso ou por um erro. Ao receber "Conti
 1. Leia `motor/serie/etapas.json` (a etapa marcada) e o `ESTADO-HANDOFF.md` da história.
 2. Confira o que existe de fato: o md5 do `main.js`, a data do mp4, a última revisão (pasta `revisoes/` da
    história ou `BLOQUEANTES.md` no scratch do vídeo).
-3. Reabra o ajudante que faltar com o modelo "RETOMAR" de `references/prompt_construtor.md` (ou o revisor, se o
-   construtor já tinha reportado) e siga o ciclo até o commit.
+3. Reabra o ajudante que faltar com o modelo "RETOMAR" do `prompt_construtor.md` do guia (ou o revisor, se o
+   construtor já tinha reportado) e siga o ciclo até o commit. Rodada com veredito registrado
+   (`$SCRATCH/rev<NNN>/r<K>/VEREDITO.json`) não se repete.
 Não recomece do zero o que já está no disco, e não repita uma revisão que já tem veredito.
 
-## Ciclo de cada vídeo
-1. **Construir.** Lance um subagente com `references/prompt_construtor.md`, em segundo plano (veja "Produção em
-   paralelo"). Marque `construindo`; o construtor reporta, e você marca `conferencias` quando os números baterem.
-2. **Revisar.** Quando o construtor reportar, marque `revisao` e lance um revisor novo com `references/prompt_revisor.md`. Passe a
-   ele as afirmações e as admissões do construtor, e diga também onde você desconfia de afrouxamento.
-3. **REPROVADO.** Marque `correcao "reprovado na rodada K: <resumo>"`. Repasse ao construtor (SendMessage) os bloqueantes numerados, sem amaciar, e acrescente "não
-   afrouxe nada". Quando ele voltar, mande o novo relatório ao mesmo revisor para a rodada seguinte.
-4. **Construtor e revisor empacados.** Por exemplo: o que se pede não cabe no quadro vertical. Nesse caso
-   decida você. Divida o plano, use outra câmera ou cite menos gente no trecho. Nunca baixe `_alt` nem crie
+## Ciclo de cada vídeo (a meta é fechar em até duas rodadas)
+Os modelos de prompt são os do guia no motor (`$VIDEOS_DIR/motor/ferramentas/guia/`).
+1. **Construir.** Lance um subagente com o `prompt_construtor.md` (veja "Produção em paralelo"). Marque `construindo`.
+   O construtor só reporta depois de OLHAR o vídeo inteiro (`olhar.mjs` + a ferramenta de imagem) e corrigir o que
+   notou: o revisor não é o primeiro par de olhos. Se o relatório dele não diz o que viu, devolva antes de revisar.
+   Marque `conferencias` quando os números baterem.
+2. **Revisar, rodada 1 (completa).** Marque `revisao` e lance um revisor novo com o `prompt_revisor.md`. Passe a ele as
+   afirmações e as admissões do construtor, e diga onde você desconfia de afrouxamento. Ele olha o vídeo inteiro,
+   entrega TODOS os bloqueantes de uma vez (instante, plano, o que se vê, correção) e registra o veredito.
+3. **REPROVADO.** Marque `correcao "reprovado na rodada K: <resumo>"`. Repasse ao construtor (SendMessage, ou o modelo
+   "CORRIGIR") os bloqueantes numerados, sem amaciar, com "corrija todos de uma vez e não afrouxe nada". Ele olha os
+   planos mexidos e os vizinhos antes de devolver.
+4. **Rodada 2 em diante (só o que mudou).** O revisor confere bloqueante a bloqueante e olha os trechos mexidos
+   (`olhar.mjs --antes <assinatura da rodada anterior>`). Não reabre plano que não mudou. Da rodada 3 em diante só
+   bloqueia o que o brief lista em "Da rodada 3 em diante"; o resto vai para não bloqueantes.
+5. **Construtor e revisor empacados.** Por exemplo: o que se pede não cabe no quadro vertical. Nesse caso
+   decida você. Divida o plano, use outra câmera ou cite menos gente no trecho. Nunca baixe a altura nem crie
    isenção. Diga ao construtor qual foi a decisão e o motivo.
-5. **APROVADO.** Marque `aprovado`. Rode `sh $P/pronto.sh checar vNNN <pasta> "$SCRATCH"` e olhe a folha de
-   contato com o Read. Se a folha estiver boa, rode `sh $P/pronto.sh commit vNNN "<tema> aprovado na rodada K"`. Depois avise a
-   pessoa com uma tabela curta (vídeo, tema, commit).
+6. **APROVADO.** Confira que o revisor registrou o veredito (se ele terminou sem registrar, registre você exatamente
+   o veredito do parecer dele, nunca um seu). Marque `aprovado`. Rode `sh $P/pronto.sh checar vNNN <pasta> "$SCRATCH"`
+   e olhe a folha de contato. Se estiver boa, rode `sh $P/pronto.sh commit vNNN "<tema>"`: ele recusa se o mp4 da
+   pasta não é o que foi aprovado (renderizou depois? é outra rodada, curta: o revisor olha o que mudou e registra)
+   e escreve a rodada no commit. Depois avise a pessoa com uma tabela curta (vídeo, tema, commit).
 
 `sh $P/fila.sh [de] [até]` mostra, para cada áudio, o vídeo, se o mp4 existe e se já está pronto. Pronto quer
 dizer que existe um commit `vNNN:` no motor.
@@ -137,7 +156,7 @@ antes de passar ao revisor.
 Se os agentes param com o erro de limite (429), o trabalho deles fica salvo no disco. Quando o limite voltar,
 mande SendMessage a cada um: "continue de onde parou, confira de novo as tarefas em segundo plano no main.js
 final". Se o agente não puder mais ser retomado (sem transcrição), lance um novo com o modelo "RETOMAR" de
-`references/prompt_construtor.md`, que parte do estado da pasta da história.
+`prompt_construtor.md` do guia, que parte do estado da pasta da história.
 
 ## Segurança (vale para você e para todo agente)
 - Nunca use `rm` fora das próprias pastas.

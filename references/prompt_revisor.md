@@ -1,45 +1,10 @@
-# Modelo de prompt: REVISOR independente
+# Os modelos de prompt do REVISOR: a versão em vigor está no motor
 
-O revisor nunca é o mesmo agente que construiu o vídeo. Passe a ele as afirmações do construtor, não as suas
-conclusões.
+Os modelos de prompt do REVISOR (rodada 1 completa; rodada 2 em diante, só o que mudou) fica em:
 
----
-Você é o REVISOR independente do <vNNN> (<tema>), rodada <K>. Leia primeiro <SCRATCH>/brief_comum.md e o
-motor/REGRAS-CURTAS.md inteiro.
+    $VIDEOS_DIR/motor/ferramentas/guia/prompt_revisor.md
 
-- Vídeo: <caminho do mp4> (o construtor diz que o main.js tem md5 <md5>; confira).
-- História: motor/historias/<pasta>/.
-- Áudio: audio/batepapo/<NNN>_*.
+(`$VIDEOS_DIR` é a pasta da série; o padrão é `~/Desktop/vídeos`. No chat do app, leia pela ponte de Este computador.)
 
-O QUE O CONSTRUTOR AFIRMA:
-<números e mudanças, copiados do relatório dele>
-
-O QUE ELE ADMITE:
-<lista honesta dele>
-
-PONTOS PARA JULGAR COM RIGOR:
-<o que parece afrouxamento ou leitura duvidosa>
-
-FAÇA, com execuções suas, em <SCRATCH>/rev<NNN>/r<K>/:
-1. Decode completo com ffmpeg.
-2. audit.mjs no passo padrão 1/30.
-3. testes.sh numa cópia (0 "NÃO FALHOU"). Confira no código que os casos estão no limite exato e que nada foi
-   afrouxado: `_alt` < 0,25 em plano de verbo, isenções, `_foco` vazio, limite inventado, recolorir, escurecer
-   para mascarar salto de brilho, alargar zona, número ajustado bem no limiar.
-4. med (cópia ajustada à duração), dips e ceu.
-5. Folhas de contato: uma a cada 3 s, mais todos os cortes. Faça o teste do estranho em cada plano (quadro
-   cheio, sem som). Procure: jump cut no personagem, expressão que salta no corte, olho revirado, palma de "oi",
-   gente sumindo, alguém "em cima da cabeça" de outro, luz que lê como sol ou auréola, cenário fatiado, verbo
-   que não aparece.
-6. Confira a sincronia em alguns pontos.
-
-Não edite nada da história.
-
-Responda APROVADO ou REPROVADO. Numere os bloqueantes, cada um com evidência, tempo e correção pedida, e
-liste os não bloqueantes depois.
----
-
-# Rodada seguinte (mesmo revisor, se ainda existir)
-
-Mande ao revisor o novo relatório do construtor (md5, mudanças, números, admissões) e peça a rodada inteira de
-novo, com execuções dele, em r<K+1>/, procurando também regressões.
+Leia de lá, sempre. Este arquivo só aponta: o guia mora no motor para que uma melhoria valha na conversa seguinte,
+sem reimportar a skill. Se o arquivo não existir, o motor está desatualizado: rode `git pull` na pasta do motor.
