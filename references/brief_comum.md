@@ -51,4 +51,5 @@ Desenhos bíblicos para crianças, na vertical: 1080×1920, 30 fps.
 - Guia: motor/video-biblia/CENARIO-3D.md, inteiro. Modelo: motor/historias/182-magos-cenario3d/cena.js.
 - Nela não existem `partes/`, `montar.py`, `main.js`, `testes.sh`, `dips` nem `ceu`: siga a seção "Conferência" do guia. O md5 a conferir é o do `cena.js`.
 - Cenário sem contorno de tinta é o estilo, não um defeito. O contorno fica só nas pessoas e no que elas seguram.
+- Chão: em TODO plano, olhe os cantos de baixo do quadro. Faixa lisa da cor do céu (vermelha, azul) = o piso acabou antes da câmera: BLOQUEANTE.
 - As histórias no formato antigo continuam com as regras de cima.
